@@ -139,7 +139,68 @@ def health_check():
         "app": APP_NAME,
         "version": APP_VERSION
     }
+# ─── EasyCron Trigger Endpoints ──────────────────────────────
+@app.get("/cron/daily-questions")
+def trigger_daily_questions():
+    """Trigger daily question distribution (call from EasyCron at 8 AM IST)"""
+    from app.utils.logger import logger
+    logger.info("🔔 CRON TRIGGER: Daily question distribution triggered")
+    
+    try:
+        scheduler.distribute_daily_questions()
+        return {
+            "status": "success",
+            "message": "Daily question distribution triggered",
+            "timestamp": __import__('datetime').datetime.now().isoformat()
+        }
+    except Exception as e:
+        logger.error(f"Error in cron trigger: {e}")
+        return {
+            "status": "error",
+            "message": str(e)
+        }
 
+
+@app.get("/cron/reminders")
+def trigger_reminders():
+    """Trigger reminders (call from EasyCron at 6 PM IST)"""
+    from app.utils.logger import logger
+    logger.info("⏰ CRON TRIGGER: Reminders triggered")
+    
+    try:
+        scheduler.send_reminders()
+        return {
+            "status": "success",
+            "message": "Reminders triggered",
+            "timestamp": __import__('datetime').datetime.now().isoformat()
+        }
+    except Exception as e:
+        logger.error(f"Error in cron trigger: {e}")
+        return {
+            "status": "error",
+            "message": str(e)
+        }
+
+
+@app.get("/cron/weekly-summary")
+def trigger_weekly_summary():
+    """Trigger weekly summary (call from EasyCron on Sunday 8 PM IST)"""
+    from app.utils.logger import logger
+    logger.info("📊 CRON TRIGGER: Weekly summary triggered")
+    
+    try:
+        scheduler.send_weekly_summary()
+        return {
+            "status": "success",
+            "message": "Weekly summary triggered",
+            "timestamp": __import__('datetime').datetime.now().isoformat()
+        }
+    except Exception as e:
+        logger.error(f"Error in cron trigger: {e}")
+        return {
+            "status": "error",
+            "message": str(e)
+}
 
 if __name__ == "__main__":
     import uvicorn
